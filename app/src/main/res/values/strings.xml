@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">fulpr</string>
+    <string name="widget_name">Террариум</string>
+    <string name="widget_desc">Живой террариум: время суток и погода вашего города</string>
+</resources>
