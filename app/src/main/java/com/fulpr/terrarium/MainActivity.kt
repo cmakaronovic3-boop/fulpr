@@ -22,7 +22,7 @@ class MainActivity : Activity() {
     private val tick = object : Runnable {
         override fun run() {
             render()
-            handler.postDelayed(this, 60_000L)
+            handler.postDelayed(this, 15_000L)
         }
     }
 

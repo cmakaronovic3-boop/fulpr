@@ -62,13 +62,13 @@ class TerrariumWidget : AppWidgetProvider() {
             )
         }
 
-        /** Обновляем виджет каждые ~15 минут, чтобы небо и растения менялись вместе со временем. */
+        /** Перерисовываем виджет раз в минуту (не будя телефон), погоду из сети берём не чаще раза в 10 минут. */
         private fun schedule(context: Context) {
             val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            am.setInexactRepeating(
+            am.setRepeating(
                 AlarmManager.RTC,
-                System.currentTimeMillis() + AlarmManager.INTERVAL_FIFTEEN_MINUTES,
-                AlarmManager.INTERVAL_FIFTEEN_MINUTES,
+                System.currentTimeMillis() + 60_000L,
+                60_000L,
                 tickIntent(context)
             )
         }
