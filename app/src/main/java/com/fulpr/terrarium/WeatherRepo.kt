@@ -9,15 +9,13 @@ import java.util.Locale
 import java.util.TimeZone
 
 /**
- * Погода и геолокация по IP — всё из интернета, без ключей:
- *  - ipwho.is / ipapi.co — город и координаты
+ * Погода во Владивостоке из интернета, без ключей:
  *  - open-meteo.com — текущая погода, восход и закат
  */
 object WeatherRepo {
 
     private const val PREFS = "fulpr"
     private const val TTL_MS = 10 * 60 * 1000L
-    private const val LOC_TTL_MS = 24 * 60 * 60 * 1000L
 
     data class Weather(
         val city: String,
@@ -163,49 +161,9 @@ object WeatherRepo {
         return parts[0].toInt() * 60f + parts[1].toInt()
     }
 
-    private fun location(ctx: Context): Loc {
-        val sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val ts = sp.getLong("loc_ts", 0L)
-        val lat = sp.getString("lat", null)
-        val lon = sp.getString("lon", null)
-        val city = sp.getString("city", null)
-        if (lat != null && lon != null && city != null && System.currentTimeMillis() - ts < LOC_TTL_MS) {
-            return Loc(lat.toDouble(), lon.toDouble(), city)
-        }
-        val found = ipLookup()
-        if (found != null) {
-            sp.edit()
-                .putString("lat", found.lat.toString())
-                .putString("lon", found.lon.toString())
-                .putString("city", found.city)
-                .putLong("loc_ts", System.currentTimeMillis())
-                .apply()
-            return found
-        }
-        // не вышло определить город — берём последний известный или Владивосток
-        if (lat != null && lon != null && city != null) return Loc(lat.toDouble(), lon.toDouble(), city)
-        return Loc(43.1155, 131.8855, "Владивосток")
-    }
-
-    private fun ipLookup(): Loc? {
-        val sources = listOf("https://ipwho.is/?lang=ru", "https://ipapi.co/json/")
-        for (u in sources) {
-            try {
-                val j = JSONObject(httpGet(u))
-                if (j.has("success") && !j.optBoolean("success", true)) continue
-                if (!j.has("latitude") || !j.has("longitude")) continue
-                val name = j.optString("city", "")
-                return Loc(
-                    j.getDouble("latitude"),
-                    j.getDouble("longitude"),
-                    if (name.isBlank()) "Ваш город" else name
-                )
-            } catch (e: Exception) {
-                // пробуем следующий источник
-            }
-        }
-        return null
-    }
+    /** Город зафиксирован: Владивосток. */
+    private fun location(@Suppress("UNUSED_PARAMETER") ctx: Context): Loc =
+        Loc(43.1155, 131.8855, "Владивосток")
 
     private fun httpGet(u: String): String {
         val conn = URL(u).openConnection() as HttpURLConnection
