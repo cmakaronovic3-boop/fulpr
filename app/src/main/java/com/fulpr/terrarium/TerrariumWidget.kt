@@ -16,6 +16,7 @@ class TerrariumWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         schedule(context)
+        LiveWidgetService.start(context)
         val pending = goAsync()
         val app = context.applicationContext
         Thread {
@@ -44,6 +45,7 @@ class TerrariumWidget : AppWidgetProvider() {
 
     override fun onEnabled(context: Context) {
         schedule(context)
+        LiveWidgetService.start(context)
     }
 
     override fun onDisabled(context: Context) {
@@ -73,12 +75,15 @@ class TerrariumWidget : AppWidgetProvider() {
             )
         }
 
-        fun buildViews(context: Context, weather: WeatherRepo.Weather?): RemoteViews {
-            val size = 420
+        fun buildViews(
+            context: Context,
+            weather: WeatherRepo.Weather?,
+            size: Int = 420,
+            t: Float = (System.currentTimeMillis() / 1000L % 1000L).toFloat()
+        ): RemoteViews {
             val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
             canvas.drawColor(Color.BLACK)
-            val t = (System.currentTimeMillis() / 1000L % 1000L).toFloat()
             TerrariumRenderer().draw(canvas, size.toFloat(), size.toFloat(), WeatherRepo.stateFor(weather), t)
 
             val card = WeatherRepo.card(weather)

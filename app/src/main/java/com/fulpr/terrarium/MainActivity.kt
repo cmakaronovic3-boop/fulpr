@@ -1,6 +1,9 @@
 package com.fulpr.terrarium
 
+import android.Manifest
 import android.app.Activity
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -36,11 +39,17 @@ class MainActivity : Activity() {
         tvExtra = findViewById<TextView>(R.id.tv_extra)
         tvPhase = findViewById<TextView>(R.id.tv_phase)
         weather = WeatherRepo.cached(applicationContext)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
     }
 
     override fun onResume() {
         super.onResume()
         terrarium.start()
+        LiveWidgetService.start(this)
         handler.removeCallbacks(tick)
         handler.post(tick)
     }
